@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#153c69" />
+    <meta
+      name="description"
+      content="Рассчитайте предварительную стоимость секционных ворот по замерам готового проёма гаража. Сравните материалы, подберите отделку и скачайте смету."
+    />
+    <title>Калькулятор гаражных ворот — Проём</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="geometry.js"></script>
+    <script defer src="pricing.js"></script>
+    <script defer src="door.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <main class="wrap" aria-label="Калькулятор гаражных ворот">
+      <div class="layout">
+        <a id="jump" href="#result" hidden><span>К чертежу ↑</span><strong></strong></a>
+        <form novalidate>
+          <div class="steps" role="group" aria-label="Этапы расчёта">
+            <button id="dimensions" type="button" aria-pressed="true" aria-controls="sizes">
+              <span>1</span>Проём
+            </button>
+            <button id="configure" type="button" aria-pressed="false" aria-controls="options">
+              <span>2</span>Комплектация
+            </button>
+          </div>
+          <section id="sizes">
+            <div class="line">
+              <h2>Размеры проёма</h2>
+              <button type="reset">
+                <svg viewBox="0 0 24 24"><path d="M3 5v6h6M3.3 10a9 9 0 1 1 1 7" /></svg>Сбросить
+              </button>
+            </div>
+            <p class="hint" id="size-hint">Введите замеры готового проёма в мм или выберите пример.</p>
+            <div class="examples" role="group" aria-label="Примеры размеров проёма в миллиметрах">
+              <button
+                type="button"
+                class="opening-example"
+                data-width="2500"
+                data-height="2000"
+                aria-pressed="false"
+              >
+                <svg viewBox="0 0 74 34" aria-hidden="true">
+                  <g transform="translate(20.0 4)">
+                    <path d="M-3 27v-29H37V27M-6 27h46" />
+                    <rect
+                      x="0"
+                      y="2"
+                      width="34"
+                      height="25"
+                      fill="currentColor"
+                      fill-opacity="0.09"
+                      stroke="none"
+                    />
+                    <path d="M0 27V2H34V27M0 8.25h34M0 14.5h34M0 20.75h34" />
+                  </g>
+                </svg>
+                2500 × 2000</button
+              ><button
+                type="button"
+                class="opening-example"
+                data-width="3000"
+                data-height="2000"
+                aria-pressed="true"
+              >
+                <svg viewBox="0 0 74 34" aria-hidden="true">
+                  <g transform="translate(17.0 4)">
+                    <path d="M-3 27v-29H43V27M-6 27h52" />
+                    <rect
+                      x="0"
+                      y="2"
+                      width="40"
+                      height="25"
+                      fill="currentColor"
+                      fill-opacity="0.09"
+                      stroke="none"
+                    />
+                    <path d="M0 27V2H40V27M0 8.25h40M0 14.5h40M0 20.75h40" />
+                  </g>
+                </svg>
+                3000 × 2000</button
+              ><button
+                type="button"
+                class="opening-example"
+                data-width="5000"
+                data-height="2250"
+                aria-pressed="false"
+              >
+                <svg viewBox="0 0 74 34" aria-hidden="true">
+                  <g transform="translate(7.0 4)">
+                    <path d="M-3 27v-29H63V27M-6 27h72" />
+                    <rect
+                      x="0"
+                      y="2"
+                      width="60"
+                      height="25"
+                      fill="currentColor"
+                      fill-opacity="0.09"
+                      stroke="none"
+                    />
+                    <path d="M0 27V2H60V27M0 8.25h60M0 14.5h60M0 20.75h60" />
+                  </g>
+                </svg>
+                5000 × 2250
+              </button>
+            </div>
+            <div class="dimension">
+              <div class="line">
+                <label for="width">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 5v14m20-14v14M5 12h14M9 8l-4 4 4 4m6-8 4 4-4 4" /></svg
+                  >Ширина</label
+                >
+                <div class="stepper">
+                  <button
+                    type="button"
+                    aria-label="Уменьшить ширину на 50 мм"
+                    data-key="width"
+                    data-step="-50"
+                  >
+                    −
+                  </button>
+                  <span class="box">
+                    <input
+                      id="width"
+                      inputmode="numeric"
+                      aria-label="Ширина проёма, мм"
+                      aria-describedby="width-error"
+                      value="3000"
+                      required
+                    />
+                    <span aria-hidden="true">мм</span>
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Увеличить ширину на 50 мм"
+                    data-key="width"
+                    data-step="50"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+              <small role="status" id="width-error"></small>
+              <input
+                type="range"
+                step="50"
+                min="2000"
+                max="6000"
+                value="3000"
+                aria-label="Ширина проёма, ползунок в миллиметрах"
+                id="width-range"
+              />
+              <div class="ends" aria-hidden="true">
+                <span>2000</span><span>4000</span><span>6000 мм</span>
+              </div>
+            </div>
+
+            <div class="dimension">
+              <div class="line">
+                <label for="height">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" class="vertical">
+                    <path d="M2 5v14m20-14v14M5 12h14M9 8l-4 4 4 4m6-8 4 4-4 4" /></svg
+                  >Высота</label
+                >
+                <div class="stepper">
+                  <button
+                    type="button"
+                    aria-label="Уменьшить высоту на 50 мм"
+                    data-key="height"
+                    data-step="-50"
+                  >
+                    −
+                  </button>
+                  <span class="box">
+                    <input
+                      id="height"
+                      inputmode="numeric"
+                      aria-label="Высота проёма, мм"
+                      aria-describedby="height-error"
+                      value="2000"
+                      required
+                    />
+                    <span aria-hidden="true">мм</span>
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Увеличить высоту на 50 мм"
+                    data-key="height"
+                    data-step="50"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+              <small role="status" id="height-error"></small>
+              <input
+                type="range"
+                step="50"
+                min="1800"
+                max="3500"
+                value="2000"
+                aria-label="Высота проёма, ползунок в миллиметрах"
+                id="height-range"
+              />
+              <div class="ends" aria-hidden="true">
+                <span>1800</span><span>2650</span><span>3500 мм</span>
+              </div>
+            </div>
+
+            <hr />
+            <dl class="metrics">
+              <div>
+                <dt>Площадь проёма</dt>
+                <dd id="surface"></dd>
+              </div>
+              <div>
+                <dt>Направляющие</dt>
+                <dd id="rails"></dd>
+              </div>
+            </dl>
+            <button type="button" class="primary" id="next">
+              Выбрать материал и цвет <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+            </button>
+          </section>
+          <section id="options" hidden>
+            <h2 id="material-label">Материал полотна</h2>
+            <div class="materials" role="radiogroup" aria-labelledby="material-label">
+              <label
+                ><input name="material" type="radio" value="steel" checked /><i></i>Сталь<small
+                  >6 200 ₽/м²</small
+                ></label
+              >
+              <label
+                ><input name="material" type="radio" value="alu" /><i></i>Алюминий<small
+                  >7 800 ₽/м²</small
+                ></label
+              >
+              <label
+                ><input name="material" type="radio" value="insulated" /><i></i>Сэндвич<small
+                  >9 400 ₽/м²</small
+                ></label
+              >
+            </div>
+            <label class="line" for="profile"
+              >Рельеф полотна<span class="select"
+                ><select id="profile">
+                  <option value="flat">Гладкий</option>
+                  <option value="rib">Полосы · +350 ₽/м²</option>
+                  <option value="panel">Филёнка · +700 ₽/м²</option>
+                </select></span
+              ></label
+            >
+            <div class="line color-title">
+              <b id="color-label">Цвет ворот</b><span id="color-name"></span>
+            </div>
+            <div id="palette" role="radiogroup" aria-labelledby="color-label"></div>
+            <div id="custom-fields" hidden>
+              <label for="hex">Код HEX</label>
+              <input type="color" id="picker" value="#407bc4" aria-label="Палитра своего цвета" />
+              <input
+                type="text"
+                id="hex"
+                value="#407BC4"
+                maxlength="7"
+                spellcheck="false"
+                aria-label="Код цвета HEX"
+                aria-describedby="hex-error"
+              />
+            </div>
+            <small id="hex-error" role="status"></small>
+            <hr />
+            <h2>Дополнительно</h2>
+            <label class="extra"
+              ><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-8z" /></svg>Электропривод<span
+                id="motor-price"
+              ></span
+              ><input id="drive" type="checkbox" role="switch"
+            /></label>
+            <label class="extra"
+              ><svg viewBox="0 0 24 24">
+                <path d="M14 4a6 6 0 0 0-7 7l-5 5a4 4 0 0 0 6 6l5-6a6 6 0 0 0 7-8l-4 4-4-4 4-4z" /></svg
+              >Монтаж<span id="mount-price"></span><input type="checkbox" role="switch" id="mount"
+            /></label>
+            <button type="button" id="show-estimate" aria-haspopup="dialog" class="primary">
+              Посмотреть смету <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+            </button>
+          </section>
+        </form>
+        <section class="view" id="result" tabindex="-1" aria-label="Результат расчёта">
+          <div class="drawing">
+            <div id="canvas">
+              <svg
+                id="scheme"
+                viewBox="0 0 660 410"
+                role="img"
+                aria-label="Схема ворот в готовом проёме"
+              >
+                <defs>
+                  <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse">
+                    <path d="M0 7 7 0" stroke="#cce4ff" stroke-width=".9" />
+                  </pattern>
+                  <radialGradient id="shadow">
+                    <stop stop-opacity=".65" />
+                    <stop offset="1" stop-opacity="0" />
+                  </radialGradient>
+                  <marker
+                    id="arrow"
+                    orient="auto-start-reverse"
+                    markerWidth="8"
+                    markerHeight="7"
+                    refX="8"
+                    refY="3.5"
+                  >
+                    <path d="M0 0 8 3.5 0 7Z" fill="#fff" />
+                  </marker>
+                </defs>
+                <g id="architecture"></g>
+                <g id="door"></g>
+                <g id="measurements"></g>
+              </svg>
+              <p id="empty" hidden>Проверьте размеры в форме</p>
+            </div>
+          </div>
+          <div class="result">
+            <div aria-live="polite">
+              <div class="caption">Размер проёма</div>
+              <div id="answer">—</div>
+            </div>
+            <div class="total">
+              <button id="bill" aria-haspopup="dialog">
+                <span id="bill-label">Смета</span
+                ><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button
+              ><strong aria-live="polite" id="price"></strong>
+            </div>
+            <button id="download" aria-label="Скачать расчёт в TXT" title="Скачать расчёт в TXT">
+              <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></svg>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <details>
+        <summary>Как считается цена</summary>
+        <div id="formula"></div>
+        <p>
+          Для оценки стоимости используем площадь готового проёма. Умножаем её на сумму тарифов за
+          материал, рельеф и окраску. Белый и графит входят в цену. Другие готовые цвета стоят 550 ₽/м²,
+          а свой оттенок стоит 1 200 ₽/м². Для направляющих складываем ширину и две высоты в метрах и
+          умножаем на 950 ₽. Монтаж стоит 5 500 ₽ плюс 800 ₽/м².
+        </p>
+        <p>
+          В учебной модели класс привода зависит от площади, умноженной на коэффициент материала.
+          Коэффициенты для алюминия, стали и сэндвич-панелей равны 0,7, 1 и 1,3 соответственно. При
+          результате до 8 включительно привод стоит 16 000 ₽, свыше 8 и до 14 включительно — 23 000 ₽,
+          свыше 14 — 37 500 ₽. Каждую строку сметы округляем до целого рубля.
+        </p>
+      </details>
+    </main>
+    <dialog id="invoice" aria-labelledby="invoice-title">
+      <div class="line">
+        <h2 id="invoice-title">Смета на ворота</h2>
+        <button aria-label="Закрыть" data-close>×</button>
+      </div>
+      <p id="description"></p>
+      <div id="items"></div>
+      <div class="line bill-total">Итого<strong id="grand-total"></strong></div>
+      <h3>Сравнение материалов</h3>
+      <div id="comparison"></div>
+      <button class="primary" id="save">Скачать расчёт в TXT</button>
+    </dialog>
+  </body>
+</html>
