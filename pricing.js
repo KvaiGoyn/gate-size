@@ -18,37 +18,72 @@ const colors = {
   '#90383e': 'Бордо',
   '#266154': 'Хвоя',
 };
-const roundArea = (mm2, rate) => Math.round((mm2 * rate) / 1e6);
 
-// Учебные тарифы. Каждая строка округляется до рублей до сложения.
-function estimate({ width, height }, { material, profile, color, custom, mount, drive }) {
-  const area = width * height;
-  const surface = area / 1e6;
-  const squareMeters = String(surface).replace('.', ',') + ' м²';
-  const rails = (width + 2 * height) / 1000;
-  const sheet = materials[material];
-  const finish = profiles[profile];
-  const paint = custom ? 1200 : ['#41484f', '#f4f3ef'].includes(color) ? 0 : 550;
-  const load = (area * Math.round(sheet.factor * 10)) / 1e7;
-  const motor = load <= 8 ? 16000 : load <= 14 ? 23000 : 37500;
-  const lines = [
-    [sheet.name, roundArea(area, sheet.rate), squareMeters + ' × ' + sheet.rate + ' ₽'],
-    [
-      'Направляющие',
-      Math.round(((width + 2 * height) * 950) / 1000),
-      rails.toString().replace('.', ',') + ' м × 950 ₽',
-    ],
-    ['Рельеф · ' + finish.name, roundArea(area, finish.rate), squareMeters + ' × ' + finish.rate + ' ₽'],
-    [
-      'Цвет · ' + (custom ? color?.toUpperCase() : colors[color]),
-      roundArea(area, paint),
-      squareMeters + ' × ' + paint + ' ₽',
-    ],
-  ];
-  const installation = 5500 + roundArea(area, 800);
-  if (mount) lines.push(['Монтаж', installation, '5500 ₽ + ' + squareMeters + ' × 800 ₽']);
-  if (drive) lines.push(['Электропривод', motor, '1 шт.']);
-  const total = color ? lines.reduce((sum, [, amount]) => sum + amount, 0) : null;
+const rates = {
+  rails: 950,
+  paint: 550,
+  customPaint: 1200,
+  installation: 5500,
+  installationPerM2: 800,
+  smallDrive: 16000,
+  mediumDrive: 23000,
+  largeDrive: 37500,
+};
+
+function drivePrice(load) {
+  if (load <= 8) return rates.smallDrive;
+  if (load <= 14) return rates.mediumDrive;
+  return rates.largeDrive;
+}
+
+function paintPrice(color, custom) {
+  if (custom) return rates.customPaint;
+  if (color === '#41484f' || color === '#f4f3ef') return 0;
+  return rates.paint;
+}
+
+function decimal(value) {
+  return String(value).replace('.', ',');
+}
+
+function estimate({ width, height }, options) {
+  const material = materials[options.material];
+  const profile = profiles[options.profile];
+  const paint = paintPrice(options.color, options.custom);
+  const colorName = options.custom ? options.color?.toUpperCase() : colors[options.color];
+
+  const areaMm2 = width * height;
+  const surface = areaMm2 / 1_000_000;
+  const railsMm = width + 2 * height;
+  const rails = railsMm / 1000;
+  const motor = drivePrice(surface * material.factor);
+
+  // Считаем в целых миллиметрах, чтобы не потерять полрубля при округлении.
+  function areaCost(rate) {
+    return Math.round(areaMm2 * rate / 1_000_000);
+  }
+
+  const installation = rates.installation + areaCost(rates.installationPerM2);
+  const areaText = decimal(surface) + ' м²';
+  const lines = [];
+
+  function addLine(name, amount, rule) {
+    lines.push({ name, amount, rule });
+  }
+
+  addLine(material.name, areaCost(material.rate), `${areaText} × ${material.rate} ₽`);
+  addLine('Направляющие', Math.round(railsMm * rates.rails / 1000), `${decimal(rails)} м × ${rates.rails} ₽`);
+  addLine('Рельеф · ' + profile.name, areaCost(profile.rate), `${areaText} × ${profile.rate} ₽`);
+  addLine('Цвет · ' + colorName, areaCost(paint), `${areaText} × ${paint} ₽`);
+
+  if (options.mount) {
+    addLine('Монтаж', installation, `${rates.installation} ₽ + ${areaText} × ${rates.installationPerM2} ₽`);
+  }
+  if (options.drive) addLine('Электропривод', motor, '1 шт.');
+
+  let total = 0;
+  for (const line of lines) total += line.amount;
+  if (!options.color) total = null;
   return { lines, surface, rails, installation, motor, total, paint };
 }
 
